@@ -1,104 +1,85 @@
-﻿using Document.Processor.Models;
-using Microsoft.EntityFrameworkCore;
+﻿namespace Document.Processor;
 
-namespace Document.Processor
+public partial class Program
 {
-    public partial class Program
+    [STAThread]
+    static void Main()
     {
-        [STAThread]
-        static void Main()
+        Console.WriteLine("Choose option");
+        Console.WriteLine("0 - import\n1 - export\n2 - exit");
+
+        while (true)
         {
-            Console.WriteLine("Choose option");
-            Console.WriteLine("0 - import\n1 - export\n2 - exit");
-
-            while (true)
+            var choice = Console.ReadLine();
+            try
             {
-                var choice = Console.ReadLine();
-                try
+                if (choice == "0")
                 {
-                    if (choice == "0")
+                    using var dialog = new OpenFileDialog
                     {
-                        using var dialog = new OpenFileDialog
-                        {
-                            Filter = "(*.csv)|*.csv|(*.docx)|*.docx"
-                        };
+                        Filter = "(*.csv)|*.csv|(*.docx)|*.docx"
+                    };
 
-                        if (dialog.ShowDialog() == DialogResult.OK)
-                        {
-                            var filePath = dialog.FileName;
-                            var exporter = GetImporter(Path.GetExtension(filePath));
-                            using var context = new AppDbContext();
-                            exporter.Import(filePath);
-                            Console.WriteLine("Import completed");
-                        }
-                    }
-
-                    else if (choice == "1")
+                    if (dialog.ShowDialog() == DialogResult.OK)
                     {
-                        using var dialog = new SaveFileDialog
-                        {
-                            Filter = "(*.pdf)|*.pdf|(*.csv)|*.csv|(*.docx)|*.docx",
-                            DefaultExt = "csv",
-                            FileName = "export"
-                        };
-
-                        if (dialog.ShowDialog() == DialogResult.OK)
-                        {
-                            var filePath = dialog.FileName;
-                            using var context = new AppDbContext();
-                            var exporter = GetExporter(Path.GetExtension(filePath));
-                            exporter.Export(filePath);
-                            Console.WriteLine("Export completed");
-                        }
+                        var filePath = dialog.FileName;
+                        var exporter = GetImporter(Path.GetExtension(filePath));
+                        exporter.Import(filePath);
+                        Console.WriteLine("Import completed");
                     }
-
-                    else if (choice == "2")
-                        break;
-
-                    else
-                        Console.WriteLine("Invalid operation");
                 }
-                catch (Exception ex)
+
+                else if (choice == "1")
                 {
-                    Console.WriteLine(ex.Message);
-                }         
-            }   
-        }
+                    using var dialog = new SaveFileDialog
+                    {
+                        Filter = "(*.pdf)|*.pdf|(*.csv)|*.csv|(*.docx)|*.docx",
+                        DefaultExt = "csv",
+                        FileName = "export"
+                    };
 
-        private static List<GetProductDTO> GetProducts(List<ProductEntity> products)
-        {
-            return products.Select(p => new GetProductDTO
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Price = p.Price,
-                CategoryName = p.Category.Name,
-                Quantity = p.Quantity,
-            }).ToList();
-        }
+                    if (dialog.ShowDialog() == DialogResult.OK)
+                    {
+                        var filePath = dialog.FileName;
+                        var exporter = GetExporter(Path.GetExtension(filePath));
+                        exporter.Export(filePath);
+                        Console.WriteLine("Export completed");
+                    }
+                }
 
-        private static IExporter GetExporter(string extension)
-        {
-            switch (extension)
-            {
-                case ".csv": return new CsvProcessor();
-                case ".pdf": return new PdfProcessor();
-                case ".docx": return new DocxProcessor();
-                default: break;
+                else if (choice == "2")
+                    break;
+
+                else
+                    Console.WriteLine("Invalid operation");
             }
-            throw new NotImplementedException();
-        }
-
-        private static IImporter GetImporter(string extension) 
-        {
-            switch (extension)
+            catch (Exception ex)
             {
-                case ".csv": return new CsvProcessor();
-                case ".docx": return new DocxProcessor();
-                default: break;
-            }
-            throw new NotImplementedException();
-        }
+                Console.WriteLine(ex.Message);
+            }         
+        }   
     }
 
+    private static IExporter GetExporter(string extension)
+    {
+        switch (extension)
+        {
+            case ".csv": return new CsvProcessor();
+            case ".pdf": return new PdfProcessor();
+            case ".docx": return new DocxProcessor();
+            default: break;
+        }
+        throw new NotImplementedException();
+    }
+
+    private static IImporter GetImporter(string extension) 
+    {
+        switch (extension)
+        {
+            case ".csv": return new CsvProcessor();
+            case ".docx": return new DocxProcessor();
+            default: break;
+        }
+        throw new NotImplementedException();
+    }
 }

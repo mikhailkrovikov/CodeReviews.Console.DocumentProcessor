@@ -1,7 +1,6 @@
-﻿namespace Document.Processor
+﻿namespace Document.Processor;
+
+public interface IExporter
 {
-    public interface IExporter
-    {
-        void Export(string filePath);
-    }
+    void Export(string filePath);
 }

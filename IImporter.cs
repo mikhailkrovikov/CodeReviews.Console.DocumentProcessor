@@ -1,7 +1,6 @@
-﻿namespace Document.Processor
+﻿namespace Document.Processor;
+
+public interface IImporter
 {
-    public interface IImporter
-    {
-        void Import(string filePath);
-    }
+    void Import(string filePath);
 }
