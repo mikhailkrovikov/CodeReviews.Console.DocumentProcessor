@@ -69,7 +69,7 @@ public partial class Program
             case ".docx": return new DocxProcessor();
             default: break;
         }
-        throw new NotImplementedException();
+        throw new NotSupportedException("Unsupported file format");
     }
 
     private static IImporter GetImporter(string extension) 
@@ -80,6 +80,6 @@ public partial class Program
             case ".docx": return new DocxProcessor();
             default: break;
         }
-        throw new NotImplementedException();
+        throw new NotSupportedException("Unsupported file format");
     }
 }
