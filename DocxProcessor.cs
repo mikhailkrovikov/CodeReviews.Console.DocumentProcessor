@@ -59,6 +59,7 @@ public class DocxProcessor : IImporter, IExporter
 
         using var context = new AppDbContext();
 
+        var existingProductIds = context.Products.Select(p => p.Id).ToHashSet();
         foreach (var row in table.Elements<TableRow>().Skip(1)) 
         {
             var cells = row.Elements<TableCell>()
@@ -75,6 +76,8 @@ public class DocxProcessor : IImporter, IExporter
                 CategoryName = cells[3],
                 Quantity = int.Parse(cells[4])
             };
+
+            if (!existingProductIds.Add(dto.Id)) continue;
 
             var category = context.Categories.FirstOrDefault(c => c.Name == dto.CategoryName);
             if (category == null)

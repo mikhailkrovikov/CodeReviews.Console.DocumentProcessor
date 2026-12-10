@@ -11,6 +11,8 @@ public class CsvProcessor : IImporter, IExporter
         using var csv = CsvReader.FromFile(filePath);
         var result = csv.GetRecords<GetProductDTO>().ToList();
         using var context = new AppDbContext();
+        var existingProductIds = context.Products.Select(p => p.Id).ToHashSet();
+        result = result.Where(dto => existingProductIds.Add(dto.Id)).ToList();
         var categoryNames = result.Select(d => d.CategoryName).Distinct().ToHashSet();
         var existing = context.Categories.ToDictionary(c => c.Name);
         foreach (var name in categoryNames)
@@ -25,6 +27,7 @@ public class CsvProcessor : IImporter, IExporter
         context.SaveChanges();
         var products = result.Select(dto => new ProductEntity
         {
+            Id = dto.Id,
             Name = dto.Name,
             Price = dto.Price,
             Quantity = dto.Quantity,

@@ -1,10 +1,20 @@
 ﻿namespace Document.Processor;
 
+using Microsoft.EntityFrameworkCore;
+
 public partial class Program
 {
     [STAThread]
     static void Main()
     {
+        using (var context = new AppDbContext())
+        {
+            context.Database.EnsureCreated();
+            if (!context.Products.Any())
+                new CsvProcessor().Import(Path.Combine(AppContext.BaseDirectory, "products.csv"));
+        }
+
+        ShowProducts();
         Console.WriteLine("Choose option");
         Console.WriteLine("0 - import\n1 - export\n2 - exit");
 
@@ -26,6 +36,7 @@ public partial class Program
                         var exporter = GetImporter(Path.GetExtension(filePath));
                         exporter.Import(filePath);
                         Console.WriteLine("Import completed");
+                        ShowProducts();
                     }
                 }
 
@@ -58,6 +69,16 @@ public partial class Program
                 Console.WriteLine(ex.Message);
             }         
         }   
+    }
+
+    private static void ShowProducts()
+    {
+        using var context = new AppDbContext();
+        var products = context.Products.Include(p => p.Category).ToList();
+
+        Console.WriteLine("Id | Name | Price | Category | Quantity");
+        foreach (var product in products)
+            Console.WriteLine($"{product.Id} | {product.Name} | {product.Price} | {product.Category?.Name} | {product.Quantity}");
     }
 
     private static IExporter GetExporter(string extension)

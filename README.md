@@ -21,8 +21,7 @@ database and exports it back to CSV, PDF, or DOCX.
    }
    ```
 
-   Make sure the SQLite file exists (it is created by the Ecommerce Web API project
-   or can be created manually).
+   The database is created on first run if it does not exist.
 
 3. Restore packages:
 
@@ -44,8 +43,8 @@ The app presents a menu:
 | `1`    | Export – pick a target `.csv`, `.pdf`, or `.docx` file, data is read from the database |
 | `2`    | Exit |
 
-On first import the database is seeded with categories and products from the file.
-Subsequent imports append new records.
+On startup, an empty database is seeded from `products.csv` and the products are
+shown in the console. Imports add records with new IDs and skip existing IDs.
 
 ## Architecture Choices
 
